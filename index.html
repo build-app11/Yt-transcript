@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unduh Transkrip YouTube</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef1f6;--panel:#fff;--ink:#17202f;--mute:#667085;--line:#dde3ec;--acc:#2447d6;--acc2:#e8edff;--ok:#157f4f;--err:#c0352b;--warn:#a96a00;
+--sans:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1520;--panel:#171f2e;--ink:#e8edf6;--mute:#93a0b5;--line:#27334a;--acc:#6f8cff;--acc2:#1f2b4d;--ok:#4cc38a;--err:#ff7b6e;--warn:#e0a640}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+.wrap{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 22px;max-width:60ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+textarea,input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{min-height:96px;resize:vertical;font-family:var(--mono);font-size:13px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.row>div{flex:1 1 130px}
+.chk{display:flex;gap:7px;align-items:center;font-weight:500;margin:0;white-space:nowrap}
+.chk input{width:auto}
+button{font:inherit;font-weight:700;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.pri:hover:not(:disabled){filter:brightness(1.1)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools .grow{flex:1 1 180px}
+.list{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.it{display:grid;grid-template-columns:24px 1fr auto auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.it input{width:auto}
+.ttl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font:12px var(--mono);color:var(--mute);word-break:break-word}
+.it>div{min-width:0}
+.er{color:var(--err)}
+.st{font-size:12px;font-weight:700;min-width:76px;text-align:right}
+.st.ok{color:var(--ok)}.st.err{color:var(--err)}.st.run{color:var(--warn)}
+.mini{padding:4px 9px;font-size:12px}
+.msg{font-size:13px;color:var(--mute);margin-top:8px}
+.empty{padding:26px;text-align:center;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);width:min(760px,94vw);max-height:84vh;padding:0}
+dialog::backdrop{background:#0008}
+.dh{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.db{padding:6px 16px 16px;overflow:auto;max-height:68vh}
+.ln{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:5px 0}
+.ln b{font:600 12px/1.9 var(--mono);color:var(--acc)}
+@media(max-width:640px){.it{grid-template-columns:24px 1fr auto}.it .btns{grid-column:2/4}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Unduh transkrip YouTube</h1>
+  <p class="sub">Tempel link video, playlist, atau channel, dipisah Enter atau koma. Atur periode upload (mingguan, bulanan, tahunan, atau tanggal sendiri), pilih video yang diinginkan, lalu unduh sekaligus lengkap dengan timestamp.</p>
+
+  <div class="panel">
+    <label for="urls">Link YouTube</label>
+    <textarea id="urls" placeholder="https://www.youtube.com/watch?v=...&#10;https://www.youtube.com/playlist?list=...&#10;https://www.youtube.com/@namachannel"></textarea>
+    <div class="row" style="margin-top:12px">
+      <div><label for="per">Periode upload</label>
+        <select id="per"><option value="all">Semua waktu</option><option value="week">Mingguan (7 hari terakhir)</option><option value="month">Bulanan (30 hari terakhir)</option><option value="year">Tahunan (365 hari terakhir)</option><option value="custom">Pilih tanggal sendiri</option></select></div>
+      <div><label for="from">Dari tanggal</label><input id="from" type="date"></div>
+      <div><label for="to">Sampai tanggal</label><input id="to" type="date"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div><label for="max">Maks. video yang diperiksa per playlist/channel</label><input id="max" type="number" min="1" max="1000" value="100"></div>
+      <label class="chk"><input type="checkbox" id="long" checked> Hanya video panjang (tanpa Shorts)</label>
+      <div style="flex:0 0 auto"><button class="pri" id="bGet">Ambil daftar video</button></div>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <div><label for="lang">Bahasa transkrip</label><input id="lang" list="langs" value="en"></div>
+      <div><label for="tl">Terjemahkan ke (opsional)</label><input id="tl" list="langs" placeholder="mis. id"></div>
+      <div><label for="fmt">Format</label>
+        <select id="fmt"><option value="txt">TXT</option><option value="srt">SRT</option><option value="vtt">VTT</option><option value="csv">CSV</option><option value="json">JSON</option></select></div>
+      <div><label for="mode">Hasil unduhan</label>
+        <select id="mode"><option value="zip">ZIP, satu file per video</option><option value="one">Satu file gabungan</option></select></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="chk"><input type="checkbox" id="ts" checked> Sertakan timestamp (TXT)</label>
+      <label class="chk"><input type="checkbox" id="para"> Satu baris per kalimat, tanpa jeda</label>
+      <label class="chk"><input type="checkbox" id="srv" checked> Simpan ke folder hasil/ di perangkat</label>
+      <label class="chk"><input type="checkbox" id="skip" checked> Lewati yang sudah diunduh (cek folder hasil/)</label>
+    </div>
+    <div class="row" style="margin-top:12px"><div style="flex:1 1 100%"><label for="px">Proxy (opsional, isi hanya kalau sering diblokir)</label>
+      <input id="px" placeholder="http://user:pass@host:port   atau   socks5h://127.0.0.1:1080" autocapitalize="off" autocorrect="off" spellcheck="false"></div></div>
+    <datalist id="langs"><option value="en"><option value="id"><option value="zh-Hans"><option value="zh-Hant"><option value="ja"><option value="ko"><option value="es"><option value="fr"><option value="de"><option value="pt"><option value="ar"><option value="hi"><option value="ru"></datalist>
+  </div>
+
+  <div class="panel">
+    <div class="tools">
+      <input class="grow" id="q" placeholder="Cari judul…" aria-label="Cari judul">
+      <label class="chk"><input type="checkbox" id="all" checked> Pilih semua</label>
+      <span class="meta" id="cnt">0 video</span>
+      <button class="pri" id="bDl" disabled>Unduh terpilih</button>
+    </div>
+    <div class="list" id="list"><div class="empty">Belum ada video. Tempel link di atas lalu ambil daftarnya.</div></div>
+    <div class="bar"><i id="pg"></i></div>
+    <div class="msg" id="msg2"></div>
+  </div>
+</div>
+
+<dialog id="dlg"><div class="dh"><span id="dt"></span><button class="mini" id="dx">Tutup</button></div><div class="db" id="dbody"></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let items=[], cache={}, busy=false, doneMap={};
+
+$('#px').value=localStorage.getItem('px')||'';
+$('#px').onchange=()=>localStorage.setItem('px',$('#px').value.trim());
+const api=async(a,p)=>{const r=await fetch('?a='+a+'&'+new URLSearchParams({...p,px:$('#px').value.trim()}));return r.json()};
+
+/* ---------- waktu & format ---------- */
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+function clock(s,ms,sep){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=Math.floor(s%60),f=Math.round((s%1)*1000);
+  return pad(h)+':'+pad(m)+':'+pad(x)+(ms?sep+pad(f,3):'')}
+function short(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=Math.floor(s%60);return (h?h+':'+pad(m):m)+':'+pad(x)}
+function withEnd(d){return d.segments.map((s,i,a)=>({...s,end:Math.min(s.start+s.dur,a[i+1]?a[i+1].start+.001:1e9)}))}
+function csvq(s){return '"'+String(s).replace(/"/g,'""')+'"'}
+function body(d,f){
+  const sg=withEnd(d), ts=$('#ts').checked;
+  if(f==='srt')return sg.map((s,i)=>(i+1)+'\n'+clock(s.start,1,',')+' --> '+clock(s.end,1,',')+'\n'+s.text).join('\n\n')+'\n';
+  if(f==='vtt')return 'WEBVTT\n\n'+sg.map(s=>clock(s.start,1,'.')+' --> '+clock(s.end,1,'.')+'\n'+s.text).join('\n\n')+'\n';
+  if(f==='csv')return 'start,end,text\n'+sg.map(s=>[s.start.toFixed(2),s.end.toFixed(2),csvq(s.text)].join(',')).join('\n')+'\n';
+  if(f==='json')return JSON.stringify({id:d.id,title:d.title,url:'https://youtu.be/'+d.id,lang:d.lang,auto_generated:d.auto,segments:d.segments},null,2);
+  if($('#para').checked)return (ts?'':'')+sg.map(s=>(ts?'['+short(s.start)+'] ':'')+s.text).join(ts?'\n':' ')+'\n';
+  return sg.map(s=>(ts?'['+short(s.start)+'] ':'')+s.text).join('\n')+'\n';
+}
+function file(d,f){
+  const head=f==='txt'?d.title+'\nhttps://youtu.be/'+d.id+'\nBahasa: '+d.lang+(d.auto?' (otomatis)':'')+'\n\n':'';
+  return head+body(d,f);
+}
+const fname=(d,f)=>(d.title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'').trim().slice(0,80)||d.id)+' ['+d.id+'].'+f;
+let savedTo='';
+async function save(name,blob){
+  savedTo='';
+  if($('#srv').checked){
+    try{const r=await fetch('?a=save&name='+encodeURIComponent(name),{method:'POST',body:blob});const j=await r.json();
+      if(j.error)throw new Error(j.error);savedTo=j.path;$('#msg2').textContent='Tersimpan: '+j.path;return}
+    catch(e){$('#msg2').textContent='Gagal simpan ke folder ('+e.message+'), diunduh lewat browser.'}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+
+/* ---------- cek yang sudah diunduh (berdasarkan file di folder hasil/) ---------- */
+async function refreshDone(){
+  doneMap={};
+  if(!$('#srv').checked||!$('#skip').checked)return;
+  try{const d=await api('done',{});if(!d.error)doneMap=d.files||{}}catch(e){}
+}
+const isDone=it=>!!(doneMap[it.id]&&doneMap[it.id].includes($('#fmt').value));
+async function saveSrv(name,blob){  // simpan satu file ke hasil/ tanpa fallback unduhan browser
+  try{const r=await fetch('?a=save&name='+encodeURIComponent(name),{method:'POST',body:blob});const j=await r.json();
+    if(j.error)return false;savedTo=j.path;return true}catch(e){return false}
+}
+$('#fmt').onchange=async()=>{await refreshDone();render()};
+$('#skip').onchange=$('#srv').onchange=async()=>{await refreshDone();render()};
+
+/* ---------- periode ---------- */
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const DAYS={week:7,month:30,year:365};
+function setPeriod(){
+  const v=$('#per').value;
+  if(v==='all'){$('#from').value='';$('#to').value=''}
+  else if(DAYS[v]){const t=new Date(),f=new Date();f.setDate(t.getDate()-DAYS[v]);$('#from').value=ymd(f);$('#to').value=ymd(t)}
+}
+$('#per').onchange=setPeriod;
+$('#from').onchange=$('#to').onchange=()=>{$('#per').value=($('#from').value||$('#to').value)?'custom':'all'};
+$('#to').max=ymd(new Date());
+
+/* ---------- daftar video ---------- */
+$('#bGet').onclick=async()=>{
+  const lines=[...new Set($('#urls').value.split(/[\s,;]+/).map(s=>s.trim()).filter(Boolean))];
+  if(!lines.length){$('#msg').textContent='Tempel minimal satu link dulu.';return}
+  const since=$('#from').value, until=$('#to').value;
+  if(since&&until&&since>until){$('#msg').textContent='Tanggal "Dari" tidak boleh lebih baru dari "Sampai".';return}
+  $('#bGet').disabled=true;let add=0;
+  for(let i=0;i<lines.length;i++){
+    $('#msg').textContent='Mengambil '+(i+1)+' dari '+lines.length+(since||until?' (memeriksa tanggal upload, bisa agak lama)':'')+'…';
+    try{
+      const d=await api('resolve',{url:lines[i],max:$('#max').value,long:$('#long').checked?1:0,since,until});
+      if(d.error)throw new Error(d.error);
+      d.videos.forEach(v=>{if(!items.some(x=>x.id===v.id)){items.push({...v,src:d.title||'',sel:true,st:''});add++}});
+    }catch(e){$('#msg').textContent='Gagal: '+lines[i]+' — '+e.message;await sleep(1500)}
+  }
+  await refreshDone();
+  items.forEach(x=>{if(!x.chk){x.chk=1;if(isDone(x))x.sel=false}});  // yang sudah ada tidak dipilih lagi
+  const have=items.filter(isDone).length;
+  $('#bGet').disabled=false;
+  $('#msg').textContent=add+' video ditambahkan'+(have?' · '+have+' sudah pernah diunduh (tidak dipilih)':'')+'.';render();
+};
+function render(){
+  const q=$('#q').value.toLowerCase(), L=$('#list');
+  const vis=items.filter(x=>!q||x.title.toLowerCase().includes(q));
+  L.innerHTML=vis.length?vis.map(x=>`<div class="it" data-id="${x.id}">
+    <input type="checkbox" ${x.sel?'checked':''} aria-label="Pilih ${esc(x.title)}">
+    <div><div class="ttl" title="${esc(x.title)}">${esc(x.title)}</div><div class="meta">${x.id}${x.date?' · '+x.date:''}${x.dur?' · '+x.dur:''}${x.src?' · '+esc(x.src):''}</div>${x.st==='err'&&x.err?'<div class="meta er">'+esc(x.err.slice(0,160))+'</div>':''}</div>
+    <span class="st ${x.st||(isDone(x)?'ok':'')}">${x.msg||(isDone(x)?'Sudah ada':'')}</span>
+    <span class="btns"><button class="mini" data-a="view">Lihat</button> <button class="mini" data-a="dl">Unduh</button></span></div>`).join(''):'<div class="empty">Tidak ada video.</div>';
+  const n=items.filter(x=>x.sel).length;
+  $('#cnt').textContent=n+' dipilih dari '+items.length;
+  $('#bDl').disabled=!n||busy;
+}
+$('#q').oninput=render;
+$('#all').onchange=e=>{items.forEach(x=>x.sel=e.target.checked);render()};
+$('#list').onclick=async e=>{
+  const row=e.target.closest('.it');if(!row)return;
+  const it=items.find(x=>x.id===row.dataset.id), a=e.target.dataset.a;
+  if(e.target.type==='checkbox'){it.sel=e.target.checked;render();return}
+  if(!a)return;
+  try{
+    const d=await getT(it);
+    if(a==='dl'){const f=$('#fmt').value;await save(fname(d,f),new Blob([file(d,f)],{type:'text/plain;charset=utf-8'}))}
+    else{$('#dt').textContent=d.title+' · '+d.lang+(d.auto?' (otomatis)':'');
+      $('#dbody').innerHTML=d.segments.map(s=>`<div class="ln"><b>${short(s.start)}</b><span>${esc(s.text)}</span></div>`).join('');$('#dlg').showModal()}
+  }catch(err){}
+};
+$('#dx').onclick=()=>$('#dlg').close();
+
+/* ---------- ambil transkrip ---------- */
+async function getT(it){
+  const lang=$('#lang').value.trim()||'en', tl=$('#tl').value.trim(), k=it.id+'|'+lang+'|'+tl;
+  if(cache[k])return cache[k];
+  it.st='run';it.msg='Mengambil…';render();
+  let last='';
+  for(let t=0;t<2;t++){
+    try{const d=await api('transcript',{id:it.id,lang,tl});
+      if(!d.error){if(d.title&&it.title===it.id)it.title=d.title;cache[k]=d;it.st='ok';it.msg=d.segments.length+' baris';render();return d}
+      last=d.error}catch(e){last='Koneksi gagal'}
+    await sleep(900);
+  }
+  it.st='err';it.msg='Gagal';it.err=last;render();$('#msg2').textContent=it.title+': '+last;
+  throw new Error(last);
+}
+
+/* ---------- unduh massal ---------- */
+$('#bDl').onclick=async()=>{
+  const f=$('#fmt').value, mode=$('#mode').value;
+  busy=true;$('#bDl').disabled=true;$('#msg2').textContent='Memeriksa file yang sudah diunduh…';
+  await refreshDone();
+  const sel=items.filter(x=>x.sel), pick=sel.filter(x=>!isDone(x)), skipped=sel.length-pick.length;
+  if(!pick.length){busy=false;render();$('#msg2').textContent=sel.length?'Semua '+sel.length+' video terpilih sudah pernah diunduh (ada di folder hasil/). Tidak ada yang perlu diunduh.':'';return}
+  if(mode==='zip'&&typeof JSZip==='undefined'){$('#msg2').textContent='JSZip gagal dimuat. Pilih "Satu file gabungan" atau cek koneksi.';return}
+  busy=true;render();$('#msg2').textContent=skipped?skipped+' video dilewati (sudah ada). Lanjut ke '+pick.length+' yang belum…':'';
+  const got=[];let done=0,fail=0,blocks=0,lastErr='',stopped=false;
+  const queue=[...pick];$('#pg').style.width='0';
+  const BLK=/IpBlocked|RequestBlocked|blocking|too many|429|sign in|bot/i;
+  while(queue.length){
+    const it=queue.shift();
+    try{const d=await getT(it);got.push(d);blocks=0;
+      if($('#srv').checked){  // simpan langsung per video, jadi kalau terhenti yang sudah jadi tetap aman
+        if(await saveSrv(fname(d,f),new Blob([file(d,f)],{type:'text/plain;charset=utf-8'})))d.saved=true}}
+    catch(e){
+      lastErr=e.message;
+      if(BLK.test(lastErr)){
+        if(++blocks>=3){stopped=true;fail++;done++;break}
+        $('#msg2').textContent='YouTube membatasi permintaan, jeda 30 detik lalu coba lagi…';
+        await sleep(30000);queue.unshift(it);continue;
+      }
+      fail++;
+    }
+    done++;$('#pg').style.width=(done/pick.length*100)+'%';
+    $('#msg2').textContent='Memproses '+done+' dari '+pick.length+(fail?' · '+fail+' gagal':'');
+    await sleep(1000+Math.random()*1000);
+  }
+  const order=new Map(pick.map((x,i)=>[x.id,i]));got.sort((a,b)=>order.get(a.id)-order.get(b.id));
+  if(got.length&&!(got.length===1&&got[0].saved)){
+    const stamp=new Date().toISOString().slice(0,19).replace(/[-:T]/g,'');
+    if(mode==='zip'&&got.length>1){
+      const z=new JSZip();got.forEach(d=>z.file(fname(d,f),file(d,f)));
+      await save('transkrip-youtube-'+stamp+'.zip',await z.generateAsync({type:'blob'}));
+    }else if(got.length===1){await save(fname(got[0],f),new Blob([file(got[0],f)],{type:'text/plain;charset=utf-8'}))}
+    else{
+      const text=f==='json'?JSON.stringify(got.map(d=>JSON.parse(body(d,'json'))),null,2):got.map(d=>'='.repeat(60)+'\n'+file(d,f)).join('\n');
+      await save('transkrip-gabungan-'+stamp+'.'+f,new Blob([text],{type:'text/plain;charset=utf-8'}));
+    }
+  }
+  $('#msg2').textContent='Selesai: '+got.length+' berhasil'+(skipped?', '+skipped+' dilewati (sudah ada)':'')+(fail?', '+fail+' gagal. Penyebab terakhir: '+lastErr:'')+'.'+(stopped?' Dihentikan karena YouTube memblokir IP ini. Ganti jaringan/VPN atau isi proxy, lalu tekan Unduh terpilih lagi (yang sudah ada di hasil/ otomatis dilewati, hanya yang belum yang dilanjutkan).':'')+(savedTo?' Disimpan di: '+savedTo:'');
+  busy=false;await refreshDone();render();
+};
+</script>
+</body>
+</html>
