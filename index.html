@@ -23,6 +23,8 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
 .row>div{flex:1 1 130px}
 .chk{display:flex;gap:7px;align-items:center;font-weight:500;margin:0;white-space:nowrap}
 .chk input{width:auto}
+fieldset{border:0;padding:0;margin:12px 0 0;display:flex;gap:16px;flex-wrap:wrap}
+legend{font-size:13px;font-weight:700;margin-bottom:5px;padding:0}
 button{font:inherit;font-weight:700;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--acc)}
 button:disabled{opacity:.5;cursor:default}
@@ -68,6 +70,12 @@ dialog::backdrop{background:#0008}
       <div><label for="from">Dari tanggal</label><input id="from" type="date"></div>
       <div><label for="to">Sampai tanggal</label><input id="to" type="date"></div>
     </div>
+    <fieldset>
+      <legend>Jenis video</legend>
+      <label class="chk"><input type="radio" name="kind" value="all" checked> Semua video</label>
+      <label class="chk"><input type="radio" name="kind" value="music"> Music</label>
+    </fieldset>
+    <div class="msg">Music: hanya video berdurasi 2–5 menit yang judulnya berisi Official Music Video, Official Lyric Video, atau Lyric Video.</div>
     <div class="row" style="margin-top:12px">
       <div><label for="max">Maks. video yang diperiksa per playlist/channel</label><input id="max" type="number" min="1" max="1000" value="100"></div>
       <label class="chk"><input type="checkbox" id="long" checked> Hanya video panjang (tanpa Shorts)</label>
@@ -138,7 +146,7 @@ function body(d,f){
   return sg.map(s=>(ts?'['+short(s.start)+'] ':'')+s.text).join('\n')+'\n';
 }
 function file(d,f){
-  const head=f==='txt'?d.title+'\nhttps://youtu.be/'+d.id+'\nBahasa: '+d.lang+(d.auto?' (otomatis)':'')+'\n\n':'';
+  const head=f==='txt'?d.title+'\nhttps://youtu.be/'+d.id+'\nBahasa: '+(d.lang||'(tidak ada transcript)')+(d.auto?' (otomatis)':'')+(d.source?' ('+d.source+')':'')+'\n\n':'';
   return head+body(d,f);
 }
 const fname=(d,f)=>(d.title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'').trim().slice(0,80)||d.id)+' ['+d.id+'].'+f;
@@ -184,12 +192,14 @@ $('#bGet').onclick=async()=>{
   if(!lines.length){$('#msg').textContent='Tempel minimal satu link dulu.';return}
   const since=$('#from').value, until=$('#to').value;
   if(since&&until&&since>until){$('#msg').textContent='Tanggal "Dari" tidak boleh lebih baru dari "Sampai".';return}
-  $('#bGet').disabled=true;let add=0;
+  const kind=$('input[name=kind]:checked').value;
+  $('#bGet').disabled=true;let add=0,rejected=0,failed=0;
   for(let i=0;i<lines.length;i++){
-    $('#msg').textContent='Mengambil '+(i+1)+' dari '+lines.length+(since||until?' (memeriksa tanggal upload, bisa agak lama)':'')+'…';
+    $('#msg').textContent='Mengambil '+(i+1)+' dari '+lines.length+(since||until?' (memeriksa tanggal upload, bisa agak lama)':kind==='music'?' (menyaring video music)':'')+'…';
     try{
-      const d=await api('resolve',{url:lines[i],max:$('#max').value,long:$('#long').checked?1:0,since,until});
+      const d=await api('resolve',{url:lines[i],max:$('#max').value,long:$('#long').checked?1:0,since,until,kind});
       if(d.error)throw new Error(d.error);
+      rejected+=d.rejected||0;failed+=d.failed||0;
       d.videos.forEach(v=>{if(!items.some(x=>x.id===v.id)){items.push({...v,src:d.title||'',sel:true,st:''});add++}});
     }catch(e){$('#msg').textContent='Gagal: '+lines[i]+' — '+e.message;await sleep(1500)}
   }
@@ -197,14 +207,14 @@ $('#bGet').onclick=async()=>{
   items.forEach(x=>{if(!x.chk){x.chk=1;if(isDone(x))x.sel=false}});  // yang sudah ada tidak dipilih lagi
   const have=items.filter(isDone).length;
   $('#bGet').disabled=false;
-  $('#msg').textContent=add+' video ditambahkan'+(have?' · '+have+' sudah pernah diunduh (tidak dipilih)':'')+'.';render();
+  $('#msg').textContent=add+' video ditambahkan'+(have?' · '+have+' sudah pernah diunduh (tidak dipilih)':'')+(rejected?' · '+rejected+' tidak lolos filter music':'')+(failed?' · '+failed+' gagal diperiksa':'')+'.';render();
 };
 function render(){
   const q=$('#q').value.toLowerCase(), L=$('#list');
   const vis=items.filter(x=>!q||x.title.toLowerCase().includes(q));
   L.innerHTML=vis.length?vis.map(x=>`<div class="it" data-id="${x.id}">
     <input type="checkbox" ${x.sel?'checked':''} aria-label="Pilih ${esc(x.title)}">
-    <div><div class="ttl" title="${esc(x.title)}">${esc(x.title)}</div><div class="meta">${x.id}${x.date?' · '+x.date:''}${x.dur?' · '+x.dur:''}${x.src?' · '+esc(x.src):''}</div>${x.st==='err'&&x.err?'<div class="meta er">'+esc(x.err.slice(0,160))+'</div>':''}</div>
+    <div><div class="ttl" title="${esc(x.title)}">${esc(x.title)}</div><div class="meta">${x.id}${x.date?' · '+x.date:''}${x.dur?' · '+x.dur:''}${x.src?' · '+esc(x.src):''}${x.tags&&x.tags.length?' · '+esc(x.tags.join(', ')):''}</div>${x.st==='err'&&x.err?'<div class="meta er">'+esc(x.err.slice(0,160))+'</div>':''}</div>
     <span class="st ${x.st||(isDone(x)?'ok':'')}">${x.msg||(isDone(x)?'Sudah ada':'')}</span>
     <span class="btns"><button class="mini" data-a="view">Lihat</button> <button class="mini" data-a="dl">Unduh</button></span></div>`).join(''):'<div class="empty">Tidak ada video.</div>';
   const n=items.filter(x=>x.sel).length;
@@ -234,8 +244,8 @@ async function getT(it){
   it.st='run';it.msg='Mengambil…';render();
   let last='';
   for(let t=0;t<2;t++){
-    try{const d=await api('transcript',{id:it.id,lang,tl});
-      if(!d.error){if(d.title&&it.title===it.id)it.title=d.title;cache[k]=d;it.st='ok';it.msg=d.segments.length+' baris';render();return d}
+    try{const d=await api('transcript',{id:it.id,lang,tl,sec:(it.dur||'').split(':').reduce((a,n)=>a*60+(+n),0)});
+      if(!d.error){if(d.title&&it.title===it.id)it.title=d.title;cache[k]=d;it.st='ok';it.msg=d.segments.length?d.segments.length+' baris'+(d.source?' (lrclib)':''):'Kosong';render();return d}
       last=d.error}catch(e){last='Koneksi gagal'}
     await sleep(900);
   }
